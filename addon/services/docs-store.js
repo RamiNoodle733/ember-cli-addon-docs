@@ -66,6 +66,9 @@ export default class DocsStoreService extends Service {
       let path = FastBoot.require('path');
       let filePath = path.join(FastBoot.distPath, 'docs', `${id}.json`);
       payload = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+      // Reading the file is synchronous, so yield before loading the records.
+      // Otherwise `_records` could be updated during the render that read it.
+      await Promise.resolve();
     } else {
       let namespace = `${getRootURL(this).replace(/\/$/, '')}/docs`;
       let url = `${namespace}/${id}.json`;
